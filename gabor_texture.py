@@ -9,13 +9,13 @@ NAMES = ["Brick", "Grass", "Gravel"]
 COLORS = np.array([[108, 78, 245], [87, 193, 203], [239, 115, 113]], np.uint8)
 
 
-# 1) Clean-up: zero mean, unit variance
+# 1 Clean-up: zero mean unit variance
 def normalize(img):
     img = img.astype(np.float32)
     return (img - img.mean()) / img.std()
 
 
-# 2) Filtering in the frequency domain: FFT -> multiply -> inverse FFT
+#  Filtering in the frequency domain FFT -> multiply -> inverse FFT
 def filter_fft(img, kernel):
     ph, pw = kernel.shape[0] // 2, kernel.shape[1] // 2
     padded = np.pad(img, ((ph, ph), (pw, pw)), mode="reflect")
@@ -25,7 +25,7 @@ def filter_fft(img, kernel):
     return np.abs(result[2 * ph:2 * ph + h, 2 * pw:2 * pw + w])
 
 
-# 3) Analyse: 4 frequencies x 6 orientations = 24 features per pixel
+# 3 Analyse 4 frequencies x 6 orientations = 24 features per pixel
 def gabor_features(img, orientations=6, sigma=12):
     img = normalize(img)
     features = []
@@ -37,7 +37,6 @@ def gabor_features(img, orientations=6, sigma=12):
     return np.dstack(features)
 
 
-# Simple method to compare with: brightness and local contrast only
 def intensity_features(img, sigma=12):
     img = normalize(img)
     mean = cv2.GaussianBlur(img, (0, 0), sigma)
@@ -45,7 +44,7 @@ def intensity_features(img, sigma=12):
     return np.dstack([mean, np.sqrt(np.maximum(var, 0))])
 
 
-# 4) Result: every pixel takes the nearest class centre
+
 def segment(test_img, train_imgs, extract):
     centres = np.array([extract(t).mean(axis=(0, 1)) for t in train_imgs])
     features = extract(test_img)
@@ -53,7 +52,7 @@ def segment(test_img, train_imgs, extract):
     return distance.argmin(axis=-1)
 
 
-# 5) Evaluate
+#  Evaluate
 def evaluate(pred, truth):
     accuracy = (pred == truth).mean()
     iou = [((pred == c) & (truth == c)).sum() / ((pred == c) | (truth == c)).sum()
